@@ -7,7 +7,9 @@ import argparse, configparser
 def load_config(ini_file):
     print(f'load config {ini_file}...')
     config = configparser.ConfigParser(inline_comment_prefixes=(';', '#'))
-    config.read(ini_file, encoding='utf-8')
+    if not config.read(ini_file, encoding='utf-8'):
+        print(f'ERROR: ini file not found: {ini_file}')
+        exit(1)
     definitions = {}
     for port in config.sections():
         names = config.get(port, 'names', fallback='')
@@ -37,7 +39,7 @@ def extract_and_expand_ports(verilog_code):
     if not ports_section_match:
         print("Warning: No valid module port declaration structure found.")
         return []
-        
+
     ports_text = ports_section_match.group(1)
     port_pattern = re.compile(
         r'(?:input|output|inout)\s+'
